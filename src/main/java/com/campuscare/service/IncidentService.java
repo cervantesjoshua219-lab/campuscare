@@ -39,6 +39,10 @@ public class IncidentService {
         return incidents.findAll();
     }
 
+    public List<Incident> search(String text, String category, String priority, String status) {
+        return incidents.search(text, category, priority, status);
+    }
+
     public Incident findById(String id) {
         return incidents.findById(id).orElseThrow(() -> new IllegalArgumentException("Unknown incident: " + id));
     }

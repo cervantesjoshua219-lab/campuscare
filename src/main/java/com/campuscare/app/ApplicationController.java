@@ -20,6 +20,8 @@ import com.campuscare.service.NotificationHistoryService;
 import com.campuscare.service.SeedData;
 import com.campuscare.service.SubscriberService;
 import com.campuscare.strategy.NotificationService;
+import com.campuscare.ui.DashboardPanel;
+import com.campuscare.ui.IncidentManagementPanel;
 import com.campuscare.ui.MainFrame;
 
 /** Wires persistence, services and screens; panels only talk to this controller. */
@@ -57,8 +59,8 @@ public class ApplicationController {
         } catch (Exception e) {
             throw new IllegalStateException("Could not initialize the database", e);
         }
-        frame.addScreen("dashboard", placeholder("Overview"));
-        frame.addScreen("incidents", placeholder("Incidents"));
+        frame.addScreen("dashboard", new DashboardPanel(this));
+        frame.addScreen("incidents", new IncidentManagementPanel(this));
         frame.addScreen("create", placeholder("Create Incident"));
         frame.addScreen("details", placeholder("Incident Details"));
         frame.addScreen("notifications", placeholder("Notifications"));
