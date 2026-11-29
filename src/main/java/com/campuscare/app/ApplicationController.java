@@ -21,6 +21,8 @@ import com.campuscare.service.SeedData;
 import com.campuscare.service.SubscriberService;
 import com.campuscare.strategy.NotificationService;
 import com.campuscare.ui.DashboardPanel;
+import com.campuscare.ui.CreateIncidentPanel;
+import com.campuscare.ui.IncidentDetailsPanel;
 import com.campuscare.ui.IncidentManagementPanel;
 import com.campuscare.ui.MainFrame;
 
@@ -37,6 +39,7 @@ public class ApplicationController {
     private final NotificationHistoryService notificationHistoryService;
     private final NotificationService notificationService;
     private final MainFrame frame;
+    private IncidentDetailsPanel detailsPanel;
 
     public ApplicationController() {
         db = new DatabaseManager("campuscare.db");
@@ -61,8 +64,9 @@ public class ApplicationController {
         }
         frame.addScreen("dashboard", new DashboardPanel(this));
         frame.addScreen("incidents", new IncidentManagementPanel(this));
-        frame.addScreen("create", placeholder("Create Incident"));
-        frame.addScreen("details", placeholder("Incident Details"));
+        frame.addScreen("create", new CreateIncidentPanel(this));
+        detailsPanel = new IncidentDetailsPanel(this);
+        frame.addScreen("details", detailsPanel);
         frame.addScreen("notifications", placeholder("Notifications"));
         frame.addScreen("subscribers", placeholder("Subscribers"));
         frame.addScreen("observer", placeholder("Observer Demo"));
@@ -83,6 +87,7 @@ public class ApplicationController {
     }
 
     public void openIncidentDetails(String id) {
+        detailsPanel.load(id);
         navigate("details");
     }
 
