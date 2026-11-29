@@ -139,6 +139,11 @@ public class Incident implements IncidentSubject {
         }
     }
 
+    /** Restores a status from storage without firing observer transitions. */
+    public void setStatusSilently(IncidentStatus loaded) {
+        status = loaded;
+    }
+
     /** Status may only advance one step at a time; repeats and skips are rejected. */
     public void setStatus(IncidentStatus next) {
         if (next == null || next.ordinal() != status.ordinal() + 1) {
