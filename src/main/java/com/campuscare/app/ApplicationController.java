@@ -25,6 +25,10 @@ import com.campuscare.ui.CreateIncidentPanel;
 import com.campuscare.ui.IncidentDetailsPanel;
 import com.campuscare.ui.IncidentManagementPanel;
 import com.campuscare.ui.MainFrame;
+import com.campuscare.ui.NotificationCenterPanel;
+import com.campuscare.ui.ObserverDemoPanel;
+import com.campuscare.ui.SettingsPanel;
+import com.campuscare.ui.SubscriberManagementPanel;
 
 /** Wires persistence, services and screens; panels only talk to this controller. */
 public class ApplicationController {
@@ -40,6 +44,7 @@ public class ApplicationController {
     private final NotificationService notificationService;
     private final MainFrame frame;
     private IncidentDetailsPanel detailsPanel;
+    private ObserverDemoPanel observerDemoPanel;
 
     public ApplicationController() {
         db = new DatabaseManager("campuscare.db");
@@ -67,10 +72,11 @@ public class ApplicationController {
         frame.addScreen("create", new CreateIncidentPanel(this));
         detailsPanel = new IncidentDetailsPanel(this);
         frame.addScreen("details", detailsPanel);
-        frame.addScreen("notifications", placeholder("Notifications"));
-        frame.addScreen("subscribers", placeholder("Subscribers"));
-        frame.addScreen("observer", placeholder("Observer Demo"));
-        frame.addScreen("settings", placeholder("Settings"));
+        frame.addScreen("notifications", new NotificationCenterPanel(this));
+        frame.addScreen("subscribers", new SubscriberManagementPanel(this));
+        observerDemoPanel = new ObserverDemoPanel(this);
+        frame.addScreen("observer", observerDemoPanel);
+        frame.addScreen("settings", new SettingsPanel(this));
         frame.show("dashboard");
         frame.setVisible(true);
     }
@@ -106,19 +112,30 @@ public class ApplicationController {
         return saved;
     }
 
-    public void changeStatus(String id, IncidentStatus next) {
+    public List<String> changeStatus(String id, IncidentStatus next) {
         Incident incident = incidentService.findById(id);
         List<String> notified = incidentService.changeStatus(incident, next);
         refreshAll();
         frame.message(notified.isEmpty()
                 ? "Status changed to " + next.displayName() + ". No subscribers notified."
                 : "Status changed to " + next.displayName() + ". Notified: " + String.join(", ", notified));
+        return notified;
     }
 
     public void deleteIncident(String id) {
         incidentService.delete(id);
         refreshAll();
         frame.message("Incident " + id + " deleted.");
+    }
+
+    public void resetDemoData() {
+        db.update("DELETE FROM notifications");
+        db.update("DELETE FROM incident_subscriptions");
+        db.update("DELETE FROM activity_logs");
+        db.update("DELETE FROM incidents");
+        db.update("DELETE FROM subscribers");
+        SeedData.seedIfEmpty(db);
+        refreshAll();
     }
 
     public IncidentService incidentService() {
