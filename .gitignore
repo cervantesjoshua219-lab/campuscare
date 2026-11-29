@@ -1,0 +1,6 @@
+target/
+campuscare.db
+campuscare.db-*
+incidents.csv
+.superpowers/
+.worktrees/
