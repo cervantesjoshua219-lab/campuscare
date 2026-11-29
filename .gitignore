@@ -1,5 +1,6 @@
 target/
 dependency-reduced-pom.xml
+.vscode/
 campuscare.db
 campuscare.db-*
 incidents.csv
