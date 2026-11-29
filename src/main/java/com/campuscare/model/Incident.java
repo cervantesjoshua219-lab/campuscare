@@ -3,8 +3,13 @@ package com.campuscare.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.campuscare.observer.IncidentObserver;
+import com.campuscare.observer.IncidentSubject;
+
 /** Incident entity and the Subject in the Observer pattern. */
-public class Incident {
+public class Incident implements IncidentSubject {
+
+    private final List<IncidentObserver> observers = new ArrayList<>();
 
     private String id;
     private String title;
@@ -115,8 +120,34 @@ public class Incident {
         return status;
     }
 
-    public void setStatus(IncidentStatus status) {
-        this.status = status;
+    @Override
+    public void subscribe(IncidentObserver observer) {
+        if (!observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    @Override
+    public void unsubscribe(IncidentObserver observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (IncidentObserver observer : List.copyOf(observers)) {
+            observer.update(this, lastUpdateMessage);
+        }
+    }
+
+    /** Status may only advance one step at a time; repeats and skips are rejected. */
+    public void setStatus(IncidentStatus next) {
+        if (next == null || next.ordinal() != status.ordinal() + 1) {
+            throw new IllegalArgumentException(
+                    "Cannot change status from " + status + " to " + next);
+        }
+        lastUpdateMessage = status.displayName() + " → " + next.displayName();
+        status = next;
+        notifyObservers();
     }
 
     public String getLastUpdateMessage() {
