@@ -1,0 +1,129 @@
+package com.campuscare.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Incident entity and the Subject in the Observer pattern. */
+public class Incident {
+
+    private String id;
+    private String title;
+    private String description;
+    private IncidentCategory category;
+    private String location;
+    private IncidentPriority priority;
+    private String reportedBy;
+    private String notificationMethod;
+    private String reportedAt;
+    private IncidentStatus status = IncidentStatus.REPORTED;
+    private String lastUpdateMessage = "";
+
+    public List<String> validate() {
+        List<String> errors = new ArrayList<>();
+        if (isBlank(title)) {
+            errors.add("Title is required.");
+        }
+        if (isBlank(location)) {
+            errors.add("Location is required.");
+        }
+        if (isBlank(description)) {
+            errors.add("Description is required.");
+        }
+        if (category == null) {
+            errors.add("Category is required.");
+        }
+        return errors;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public IncidentCategory getCategory() {
+        return category;
+    }
+
+    public void setCategory(IncidentCategory category) {
+        this.category = category;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public IncidentPriority getPriority() {
+        return priority;
+    }
+
+    public void setPriority(IncidentPriority priority) {
+        this.priority = priority;
+    }
+
+    public String getReportedBy() {
+        return reportedBy;
+    }
+
+    public void setReportedBy(String reportedBy) {
+        this.reportedBy = reportedBy;
+    }
+
+    public String getNotificationMethod() {
+        return notificationMethod;
+    }
+
+    public void setNotificationMethod(String notificationMethod) {
+        this.notificationMethod = notificationMethod;
+    }
+
+    public String getReportedAt() {
+        return reportedAt;
+    }
+
+    public void setReportedAt(String reportedAt) {
+        this.reportedAt = reportedAt;
+    }
+
+    public IncidentStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(IncidentStatus status) {
+        this.status = status;
+    }
+
+    public String getLastUpdateMessage() {
+        return lastUpdateMessage;
+    }
+
+    public void setLastUpdateMessage(String lastUpdateMessage) {
+        this.lastUpdateMessage = lastUpdateMessage;
+    }
+}
