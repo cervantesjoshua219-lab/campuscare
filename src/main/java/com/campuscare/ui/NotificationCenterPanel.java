@@ -49,7 +49,9 @@ public class NotificationCenterPanel extends JPanel implements RefreshablePanel 
         JLabel title = new JLabel("Notification Center");
         title.setFont(Theme.titleFont());
         title.setForeground(Theme.TEXT);
-        add(title, BorderLayout.NORTH);
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        top.setOpaque(false);
+        top.add(title, BorderLayout.NORTH);
 
         JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         filters.setOpaque(false);
@@ -64,7 +66,8 @@ public class NotificationCenterPanel extends JPanel implements RefreshablePanel 
             controller.frame().message("All notifications marked as read.");
         });
         filters.add(markRead);
-        add(filters, BorderLayout.NORTH);
+        top.add(filters, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
 
         JScrollPane scroll = new JScrollPane(table);
         table.setRowHeight(32);

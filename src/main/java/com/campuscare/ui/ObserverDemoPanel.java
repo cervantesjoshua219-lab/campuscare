@@ -51,7 +51,9 @@ public class ObserverDemoPanel extends JPanel implements RefreshablePanel {
         title.setForeground(Theme.TEXT);
         heading.add(title, BorderLayout.NORTH);
         heading.add(UIUtils.muted("Subject → notify() → subscribed observers (live data)"), BorderLayout.SOUTH);
-        add(heading, BorderLayout.NORTH);
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        top.setOpaque(false);
+        top.add(heading, BorderLayout.NORTH);
 
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         controls.setOpaque(false);
@@ -69,7 +71,8 @@ public class ObserverDemoPanel extends JPanel implements RefreshablePanel {
         });
         controls.add(simulate);
         controls.add(reset);
-        add(controls, BorderLayout.NORTH);
+        top.add(controls, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
 
         JPanel columns = new JPanel(new GridLayout(1, 3, 14, 0));
         columns.setOpaque(false);
@@ -172,13 +175,27 @@ public class ObserverDemoPanel extends JPanel implements RefreshablePanel {
         }
 
         observerBody.removeAll();
-        for (Subscriber subscriber : controller.incidentService().subscribersFor(currentId)) {
+        for (Subscriber subscriber : controller.subscriberService().findAll()) {
+            boolean subscribed = controller.incidentService().isSubscribed(currentId, subscriber.getId());
             JPanel card = new JPanel(new BorderLayout(6, 2));
             card.setOpaque(true);
             card.setBackground(Theme.CARD);
             card.setBorder(BorderFactory.createCompoundBorder(
                     Theme.cardBorder(), BorderFactory.createEmptyBorder(8, 10, 8, 10)));
-            card.add(new JLabel(subscriber.getName()), BorderLayout.NORTH);
+            JPanel nameRow = new JPanel(new BorderLayout(6, 0));
+            nameRow.setOpaque(false);
+            nameRow.add(new JLabel(subscriber.getName()), BorderLayout.CENTER);
+            JButton toggle = Theme.secondaryButton(subscribed ? "Unsubscribe" : "Subscribe");
+            toggle.addActionListener(e -> {
+                if (controller.incidentService().isSubscribed(currentId, subscriber.getId())) {
+                    controller.incidentService().unsubscribe(incident, subscriber);
+                } else {
+                    controller.incidentService().subscribe(incident, subscriber);
+                }
+                refresh();
+            });
+            nameRow.add(toggle, BorderLayout.EAST);
+            card.add(nameRow, BorderLayout.NORTH);
             card.add(UIUtils.muted("Role: " + subscriber.getRole()), BorderLayout.CENTER);
             card.add(UIUtils.muted("Delivery: " + ObserverFactory.create(subscriber).deliveryMethod()),
                     BorderLayout.SOUTH);
@@ -186,7 +203,7 @@ public class ObserverDemoPanel extends JPanel implements RefreshablePanel {
             observerBody.add(Box.createVerticalStrut(8));
         }
         if (observerBody.getComponentCount() == 0) {
-            observerBody.add(UIUtils.muted("No subscribers for this incident."));
+            observerBody.add(UIUtils.muted("No subscribers defined."));
         }
         observerBody.revalidate();
         renderFeed();

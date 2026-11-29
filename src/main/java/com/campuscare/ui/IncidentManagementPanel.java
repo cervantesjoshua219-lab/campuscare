@@ -163,20 +163,20 @@ public class IncidentManagementPanel extends JPanel implements RefreshablePanel 
     @Override
     public void refresh() {
         List<Incident> all = controller.incidentService().findAll();
-        int index = 0;
+        setStatValue((StatCard) stats.getComponent(0), all.size());
+        int index = 1;
         for (IncidentStatus status : IncidentStatus.values()) {
-            StatCard card = (StatCard) stats.getComponent(index++);
-            JLabel value = findValueLabel(card);
             int count = (int) all.stream().filter(i -> i.getStatus() == status).count();
-            value.setText(String.valueOf(index == 1 ? all.size() : count));
+            setStatValue((StatCard) stats.getComponent(index++), count);
         }
         loadRows();
     }
 
-    private JLabel findValueLabel(JPanel card) {
+    private void setStatValue(StatCard card, int value) {
         for (java.awt.Component component : card.getComponents()) {
             if (component instanceof JLabel label && label.getFont().getSize() == 30) {
-                return label;
+                label.setText(String.valueOf(value));
+                return;
             }
         }
         throw new IllegalStateException("Stat card value label missing");

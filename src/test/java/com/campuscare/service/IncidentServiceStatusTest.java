@@ -69,6 +69,11 @@ class IncidentServiceStatusTest {
         service.changeStatus(loaded, IncidentStatus.RESOLVED);
         assertEquals(2, notifications.findAll().size());
         assertTrue(loaded.getStatus() == IncidentStatus.RESOLVED);
+
+        DatabaseManager reopened = new DatabaseManager(tempDir.resolve("service.db").toString());
+        reopened.initialize();
+        Incident persisted = new IncidentRepository(reopened).findById("INC-1001").orElseThrow();
+        assertEquals(IncidentStatus.RESOLVED, persisted.getStatus());
     }
 
     private Subscriber subscriber(String id, String name) {

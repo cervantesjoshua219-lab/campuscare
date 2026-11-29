@@ -165,6 +165,21 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
         recent.body().add(actions, BorderLayout.SOUTH);
         addCard(recent, 0, 2, 2, 0.4);
 
+        CardPanel activityCard = new CardPanel("Recent activity");
+        JPanel activityRows = new JPanel();
+        activityRows.setLayout(new BoxLayout(activityRows, BoxLayout.Y_AXIS));
+        activityRows.setOpaque(false);
+        for (var log : controller.activityRepository().recent(5)) {
+            activityRows.add(UIUtils.muted(log.getCreatedAt() + "  •  " + log.getIncidentId()
+                    + "  •  " + log.getEvent() + (log.getDetails() == null ? "" : " — " + log.getDetails())));
+            activityRows.add(javax.swing.Box.createVerticalStrut(4));
+        }
+        if (activityRows.getComponentCount() == 0) {
+            activityRows.add(UIUtils.muted("No activity recorded yet."));
+        }
+        activityCard.body().add(activityRows, BorderLayout.CENTER);
+        addCard(activityCard, 0, 3, 2, 0.3);
+
         content.revalidate();
         content.repaint();
     }

@@ -120,6 +120,7 @@ public class IncidentService {
     public List<String> changeStatus(Incident incident, IncidentStatus next) {
         attachCurrentObservers(incident);
         incident.setStatus(next);
+        incidents.update(incident);
 
         List<String> notified = new ArrayList<>();
         for (AbstractIncidentObserver observer : attached.getOrDefault(incident.getId(), List.of())) {

@@ -17,7 +17,8 @@ public final class SeedData {
 
     public static void seedIfEmpty(DatabaseManager db) {
         IncidentRepository incidents = new IncidentRepository(db);
-        if (!incidents.findAll().isEmpty()) {
+        SubscriberRepository existingSubscribers = new SubscriberRepository(db);
+        if (!incidents.findAll().isEmpty() || existingSubscribers.count() > 0) {
             return;
         }
 
